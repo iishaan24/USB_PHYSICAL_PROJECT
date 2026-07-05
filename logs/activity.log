@@ -1,0 +1,7 @@
+2026-07-05 22:54:55 | INFO | [User Created] User 'admin' created with role 'Admin' | user=Gowri Sankar | pc=DESKTOP-65MS4P9
+2026-07-05 22:55:55 | INFO | [Login Failed] Unknown username 'Admin' | user=Admin | pc=DESKTOP-65MS4P9
+2026-07-05 22:56:14 | INFO | [Login Success] User 'admin' logged in | user=admin | pc=DESKTOP-65MS4P9
+2026-07-05 22:57:17 | INFO | [USB Disabled] USBSTOR Start value set to 4 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-05 22:57:17 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-05 22:57:32 | INFO | [USB Enabled] USBSTOR Start value set to 3 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-05 22:57:32 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3 | user=admin | pc=DESKTOP-65MS4P9

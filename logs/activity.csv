@@ -1,0 +1,8 @@
+Timestamp,EventType,Description,Username,ComputerName
+2026-07-05 22:54:55,User Created,User 'admin' created with role 'Admin',Gowri Sankar,DESKTOP-65MS4P9
+2026-07-05 22:55:55,Login Failed,Unknown username 'Admin',Admin,DESKTOP-65MS4P9
+2026-07-05 22:56:14,Login Success,User 'admin' logged in,admin,DESKTOP-65MS4P9
+2026-07-05 22:57:17,USB Disabled,USBSTOR Start value set to 4,admin,DESKTOP-65MS4P9
+2026-07-05 22:57:17,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4,admin,DESKTOP-65MS4P9
+2026-07-05 22:57:32,USB Enabled,USBSTOR Start value set to 3,admin,DESKTOP-65MS4P9
+2026-07-05 22:57:32,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3,admin,DESKTOP-65MS4P9
