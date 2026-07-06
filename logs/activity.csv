@@ -6,3 +6,9 @@ Timestamp,EventType,Description,Username,ComputerName
 2026-07-05 22:57:17,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4,admin,DESKTOP-65MS4P9
 2026-07-05 22:57:32,USB Enabled,USBSTOR Start value set to 3,admin,DESKTOP-65MS4P9
 2026-07-05 22:57:32,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3,admin,DESKTOP-65MS4P9
+2026-07-06 15:30:38,Login Success,User 'admin' logged in,admin,DESKTOP-65MS4P9
+2026-07-06 16:39:05,Login Success,User 'admin' logged in,admin,DESKTOP-65MS4P9
+2026-07-06 16:39:24,USB Disabled,USBSTOR Start value set to 4,admin,DESKTOP-65MS4P9
+2026-07-06 16:39:24,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4,admin,DESKTOP-65MS4P9
+2026-07-06 16:39:47,USB Enabled,USBSTOR Start value set to 3,admin,DESKTOP-65MS4P9
+2026-07-06 16:39:47,Registry Changed,HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3,admin,DESKTOP-65MS4P9

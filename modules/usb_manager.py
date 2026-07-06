@@ -5,7 +5,7 @@ Also provides a snapshot of currently connected USB storage devices
 using WMI (pywin32/wmi), for display in the dashboard.
 """
 
-from modules import registry_manager
+from modules import registry_manager, smtp_mail
 from modules.logger import log_event
 
 try:
@@ -15,11 +15,21 @@ except ImportError:
 
 
 def enable_usb(username="system"):
-    return registry_manager.set_usb_state(True, username=username)
+    success, message = registry_manager.set_usb_state(True, username=username)
+    if success:
+        email_success, email_message = smtp_mail.send_usb_enabled_email(username=username)
+        if not email_success:
+            return True, "%s Email notice failed: %s" % (message, email_message)
+    return success, message
 
 
 def disable_usb(username="system"):
-    return registry_manager.set_usb_state(False, username=username)
+    success, message = registry_manager.set_usb_state(False, username=username)
+    if success:
+        email_success, email_message = smtp_mail.send_usb_disabled_email(username=username)
+        if not email_success:
+            return True, "%s Email notice failed: %s" % (message, email_message)
+    return success, message
 
 
 def check_status():

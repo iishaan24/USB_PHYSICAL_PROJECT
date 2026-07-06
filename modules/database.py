@@ -56,14 +56,28 @@ def init_databases():
         cur.execute("""
             CREATE TABLE IF NOT EXISTS smtp_settings (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                smtp_server TEXT,
-                smtp_port INTEGER,
-                sender_email TEXT,
-                sender_password TEXT,
-                receiver_email TEXT,
-                use_tls INTEGER DEFAULT 1
+                sender_email TEXT NOT NULL DEFAULT '',
+                app_password TEXT NOT NULL DEFAULT '',
+                receiver_email TEXT NOT NULL DEFAULT '',
+                smtp_server TEXT NOT NULL DEFAULT 'smtp.gmail.com',
+                smtp_port INTEGER NOT NULL DEFAULT 587,
+                updated_at TEXT
             )
         """)
+
+        cur.execute("PRAGMA table_info(smtp_settings)")
+        existing_columns = {row[1] for row in cur.fetchall()}
+        smtp_migrations = [
+            ("sender_email", "TEXT DEFAULT ''"),
+            ("app_password", "TEXT DEFAULT ''"),
+            ("receiver_email", "TEXT DEFAULT ''"),
+            ("smtp_server", "TEXT DEFAULT 'smtp.gmail.com'"),
+            ("smtp_port", "INTEGER DEFAULT 587"),
+            ("updated_at", "TEXT"),
+        ]
+        for column_name, column_definition in smtp_migrations:
+            if column_name not in existing_columns:
+                cur.execute("ALTER TABLE smtp_settings ADD COLUMN %s %s" % (column_name, column_definition))
 
         cur.execute("""
             CREATE TABLE IF NOT EXISTS app_settings (

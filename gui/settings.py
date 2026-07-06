@@ -4,11 +4,15 @@ Settings page: SMTP configuration, snapshot folder, theme, startup,
 auto-backup, plus (Admin only) User Management panel.
 """
 
+import re
 import tkinter as tk
 from tkinter import messagebox, filedialog
 
 from modules import smtp_mail, authentication, password_generator
 from gui import styles
+
+
+EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
 class SettingsPage(tk.Frame):
@@ -37,47 +41,141 @@ class SettingsPage(tk.Frame):
         section = tk.Frame(parent, bg=styles.BG_PANEL, padx=20, pady=16)
         section.pack(fill="x", pady=(0, 20))
 
-        tk.Label(section, text="SMTP Email Settings", font=styles.FONT_HEADING,
+        tk.Label(section, text="SMTP SETTINGS", font=styles.FONT_HEADING,
                  bg=styles.BG_PANEL, fg=styles.TEXT_PRIMARY).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 12))
 
         fields = [
-            ("SMTP Server", "smtp_server"), ("SMTP Port", "smtp_port"),
-            ("Sender Email", "sender_email"), ("Sender App Password", "sender_password"),
+            ("Sender Email", "sender_email"),
+            ("App Password", "app_password"),
             ("Receiver Email", "receiver_email"),
+            ("SMTP Server", "smtp_server"),
+            ("Port", "smtp_port"),
         ]
         self.smtp_entries = {}
-        existing = smtp_mail.get_smtp_settings()
 
-        for i, (label, key) in enumerate(fields, start=1):
+        self.smtp_status_label = tk.Label(
+            section,
+            text="",
+            bg=styles.BG_PANEL,
+            fg=styles.ACCENT_GREEN,
+            font=styles.FONT_BODY,
+            wraplength=640,
+            justify="left",
+        )
+        self.smtp_status_label.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 10))
+
+        for i, (label, key) in enumerate(fields, start=2):
             tk.Label(section, text=label, bg=styles.BG_PANEL, fg=styles.TEXT_SECONDARY,
                      font=styles.FONT_BODY).grid(row=i, column=0, sticky="w", pady=4)
-            show = "*" if "password" in key else ""
+            show = "*" if key == "app_password" else ""
             entry = tk.Entry(section, bg=styles.BG_CARD, fg=styles.TEXT_PRIMARY, relief="flat", width=36, show=show)
             entry.grid(row=i, column=1, sticky="w", padx=10, ipady=5)
-            if existing and existing[key] is not None:
-                entry.insert(0, str(existing[key]))
             self.smtp_entries[key] = entry
 
-        save_btn = tk.Button(section, text="Save SMTP Settings", command=self._save_smtp)
+        button_row = len(fields) + 2
+
+        save_btn = tk.Button(section, text="Save Settings", command=self._save_smtp)
         styles.style_button(save_btn, bg=styles.ACCENT)
-        save_btn.grid(row=len(fields) + 1, column=0, columnspan=2, sticky="w", pady=(12, 0))
+        save_btn.grid(row=button_row, column=0, sticky="w", pady=(12, 0))
+
+        load_btn = tk.Button(section, text="Load Settings", command=self._load_smtp)
+        styles.style_button(load_btn, bg=styles.BG_CARD, fg=styles.TEXT_PRIMARY)
+        load_btn.grid(row=button_row, column=1, sticky="w", pady=(12, 0), padx=(10, 0))
+
+        test_btn = tk.Button(section, text="Test Email", command=self._test_smtp)
+        styles.style_button(test_btn, bg=styles.ACCENT_GREEN, fg="#FFFFFF")
+        test_btn.grid(row=button_row + 1, column=0, columnspan=2, sticky="w", pady=(10, 0))
+
+        self._load_smtp(silent=True)
 
     def _save_smtp(self):
-        try:
-            port = int(self.smtp_entries["smtp_port"].get().strip() or 587)
-        except ValueError:
-            messagebox.showerror("Invalid Port", "SMTP Port must be a number.", parent=self)
+        success, values = self._collect_smtp_values()
+        if not success:
+            messagebox.showerror("SMTP Settings", values, parent=self)
             return
 
         success, message = smtp_mail.save_smtp_settings(
-            self.smtp_entries["smtp_server"].get().strip(),
-            port,
-            self.smtp_entries["sender_email"].get().strip(),
-            self.smtp_entries["sender_password"].get(),
-            self.smtp_entries["receiver_email"].get().strip(),
-            use_tls=True,
+            values["smtp_server"],
+            values["smtp_port"],
+            values["sender_email"],
+            values["app_password"],
+            values["receiver_email"],
         )
-        messagebox.showinfo("Settings", message, parent=self)
+        self.smtp_status_label.configure(text=message, fg=styles.ACCENT_GREEN if success else styles.ACCENT_RED)
+        if success:
+            messagebox.showinfo("SMTP Settings", message, parent=self)
+        else:
+            messagebox.showerror("SMTP Settings", message, parent=self)
+
+    def _load_smtp(self, silent=False):
+        success, data = smtp_mail.load_settings()
+        if not success:
+            self.smtp_status_label.configure(text=data, fg=styles.ACCENT_RED)
+            if not silent:
+                messagebox.showerror("SMTP Settings", data, parent=self)
+            return
+
+        self.smtp_entries["sender_email"].delete(0, "end")
+        self.smtp_entries["sender_email"].insert(0, data.get("sender_email", ""))
+        self.smtp_entries["app_password"].delete(0, "end")
+        self.smtp_entries["app_password"].insert(0, data.get("app_password", ""))
+        self.smtp_entries["receiver_email"].delete(0, "end")
+        self.smtp_entries["receiver_email"].insert(0, data.get("receiver_email", ""))
+        self.smtp_entries["smtp_server"].delete(0, "end")
+        self.smtp_entries["smtp_server"].insert(0, data.get("smtp_server", "smtp.gmail.com"))
+        self.smtp_entries["smtp_port"].delete(0, "end")
+        self.smtp_entries["smtp_port"].insert(0, str(data.get("smtp_port", 587)))
+        self.smtp_status_label.configure(text="SMTP settings loaded.", fg=styles.ACCENT_GREEN)
+
+    def _test_smtp(self):
+        success, values = self._collect_smtp_values()
+        if not success:
+            messagebox.showerror("SMTP Settings", values, parent=self)
+            return
+
+        mailer = smtp_mail.SMTPMailer()
+        success, message = mailer.send_test_email(settings=values)
+        self.smtp_status_label.configure(text=message, fg=styles.ACCENT_GREEN if success else styles.ACCENT_RED)
+        if success:
+            messagebox.showinfo("SMTP Settings", message, parent=self)
+        else:
+            messagebox.showerror("SMTP Settings", message, parent=self)
+
+    def _collect_smtp_values(self):
+        sender_email = self.smtp_entries["sender_email"].get().strip()
+        app_password = self.smtp_entries["app_password"].get().strip()
+        receiver_email = self.smtp_entries["receiver_email"].get().strip()
+        smtp_server = self.smtp_entries["smtp_server"].get().strip() or "smtp.gmail.com"
+        smtp_port_text = self.smtp_entries["smtp_port"].get().strip() or "587"
+
+        if not sender_email or not app_password or not receiver_email:
+            return False, "Sender Email, App Password, and Receiver Email cannot be empty."
+
+        if not self._is_valid_email(sender_email):
+            return False, "Sender Email is not valid."
+
+        if not self._is_valid_email(receiver_email):
+            return False, "Receiver Email is not valid."
+
+        try:
+            smtp_port = int(smtp_port_text)
+        except ValueError:
+            return False, "Port must be an integer."
+
+        if smtp_port <= 0 or smtp_port > 65535:
+            return False, "Port must be between 1 and 65535."
+
+        return True, {
+            "sender_email": sender_email,
+            "app_password": app_password,
+            "receiver_email": receiver_email,
+            "smtp_server": smtp_server,
+            "smtp_port": smtp_port,
+        }
+
+    @staticmethod
+    def _is_valid_email(email_address):
+        return bool(EMAIL_PATTERN.fullmatch(email_address))
 
     # ---------------- User management (Admin only) ----------------
 

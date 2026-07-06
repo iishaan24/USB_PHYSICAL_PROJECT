@@ -5,3 +5,9 @@
 2026-07-05 22:57:17 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4 | user=admin | pc=DESKTOP-65MS4P9
 2026-07-05 22:57:32 | INFO | [USB Enabled] USBSTOR Start value set to 3 | user=admin | pc=DESKTOP-65MS4P9
 2026-07-05 22:57:32 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 15:30:38 | INFO | [Login Success] User 'admin' logged in | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 16:39:05 | INFO | [Login Success] User 'admin' logged in | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 16:39:24 | INFO | [USB Disabled] USBSTOR Start value set to 4 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 16:39:24 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 4 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 16:39:47 | INFO | [USB Enabled] USBSTOR Start value set to 3 | user=admin | pc=DESKTOP-65MS4P9
+2026-07-06 16:39:47 | INFO | [Registry Changed] HKLM\SYSTEM\CurrentControlSet\Services\USBSTOR\Start -> 3 | user=admin | pc=DESKTOP-65MS4P9

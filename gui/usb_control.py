@@ -7,7 +7,7 @@ password re-confirmation before any state change.
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 
-from modules import usb_manager, authentication, smtp_mail
+from modules import usb_manager, authentication
 from gui import styles
 
 
@@ -84,10 +84,6 @@ class USBControlPage(tk.Frame):
         success, message = usb_manager.enable_usb(username=self.username)
         if success:
             messagebox.showinfo("USB Control", message, parent=self)
-            try:
-                smtp_mail.alert_usb_toggled(True, self.username)
-            except Exception:
-                pass
         else:
             messagebox.showerror("USB Control", message, parent=self)
         self._refresh_status()
@@ -98,10 +94,6 @@ class USBControlPage(tk.Frame):
         success, message = usb_manager.disable_usb(username=self.username)
         if success:
             messagebox.showinfo("USB Control", message, parent=self)
-            try:
-                smtp_mail.alert_usb_toggled(False, self.username)
-            except Exception:
-                pass
         else:
             messagebox.showerror("USB Control", message, parent=self)
         self._refresh_status()
